@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SCG.AuditoriumBooking.api.Infrastructure.Persistence;
 
-
 #nullable disable
 
 namespace SCG.AuditoriumBooking.api.Migrations
@@ -23,13 +22,49 @@ namespace SCG.AuditoriumBooking.api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("SCG.AuditoriumBooking.UI.src.Models.Auditorium", b =>
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<long>("AuditLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AuditLogId"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AuditLogId");
+
+                    b.ToTable("AuditLogs", "dbo");
+                });
+
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.Auditorium", b =>
                 {
                     b.Property<int>("AuditoriumId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AuditoriumId"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("Capacity")
                         .HasColumnType("int");
@@ -43,6 +78,14 @@ namespace SCG.AuditoriumBooking.api.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ImagePath1")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ImagePath2")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -64,6 +107,8 @@ namespace SCG.AuditoriumBooking.api.Migrations
 
                     b.HasKey("AuditoriumId");
 
+                    b.HasIndex("AdminId");
+
                     b.HasIndex("CreatedBy");
 
                     b.HasIndex("ModifiedBy");
@@ -71,7 +116,116 @@ namespace SCG.AuditoriumBooking.api.Migrations
                     b.ToTable("Auditoriums", "dbo");
                 });
 
-            modelBuilder.Entity("SCG.AuditoriumBooking.UI.src.Models.Booking", b =>
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.AuditoriumAvailability", b =>
+                {
+                    b.Property<int>("AvailabilityId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AvailabilityId"));
+
+                    b.Property<int>("AuditoriumId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("AvailabilityDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("AvailabilityId");
+
+                    b.HasIndex("ModifiedBy");
+
+                    b.HasIndex("AuditoriumId", "AvailabilityDate")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AuditoriumAvailabilities_Auditorium_Date");
+
+                    b.ToTable("AuditoriumAvailabilities", "dbo");
+                });
+
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.AuditoriumRequest", b =>
+                {
+                    b.Property<int>("RequestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestId"));
+
+                    b.Property<string>("AdminName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("AuditoriumName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContactNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("RequestId");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("RequestedAt");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("AuditoriumRequests", "dbo");
+                });
+
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.Booking", b =>
                 {
                     b.Property<int>("BookingId")
                         .ValueGeneratedOnAdd()
@@ -138,18 +292,25 @@ namespace SCG.AuditoriumBooking.api.Migrations
 
                     b.HasIndex("ApprovedBy");
 
-                    b.HasIndex("AuditoriumId");
-
                     b.HasIndex("CreatedBy");
 
                     b.HasIndex("ModifiedBy");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("AuditoriumId", "BookingDate")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Bookings_Auditorium_BookingDate_Approved")
+                        .HasFilter("[Status] = N'Approved'");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("IX_Bookings_User_CreatedAt");
+
+                    b.HasIndex("AuditoriumId", "BookingDate", "Status")
+                        .HasDatabaseName("IX_Bookings_Auditorium_Date_Status");
 
                     b.ToTable("Bookings", "dbo");
                 });
 
-            modelBuilder.Entity("SCG.AuditoriumBooking.UI.src.Models.User", b =>
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.User", b =>
                 {
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
@@ -192,59 +353,99 @@ namespace SCG.AuditoriumBooking.api.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("RoleType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
                     b.HasKey("UserId");
 
                     b.HasIndex("CreatedBy");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("ModifiedBy");
 
                     b.ToTable("Users", "dbo");
                 });
 
-            modelBuilder.Entity("SCG.AuditoriumBooking.UI.src.Models.Auditorium", b =>
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.Auditorium", b =>
                 {
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Creator")
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Admin")
                         .WithMany()
-                        .HasForeignKey("CreatedBy");
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Modifier")
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Creator")
                         .WithMany()
-                        .HasForeignKey("ModifiedBy");
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Modifier")
+                        .WithMany()
+                        .HasForeignKey("ModifiedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Admin");
 
                     b.Navigation("Creator");
 
                     b.Navigation("Modifier");
                 });
 
-            modelBuilder.Entity("SCG.AuditoriumBooking.UI.src.Models.Booking", b =>
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.AuditoriumAvailability", b =>
                 {
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Approver")
-                        .WithMany()
-                        .HasForeignKey("ApprovedBy");
-
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.Auditorium", "Auditorium")
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.Auditorium", "Auditorium")
                         .WithMany()
                         .HasForeignKey("AuditoriumId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Creator")
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Modifier")
                         .WithMany()
-                        .HasForeignKey("CreatedBy");
+                        .HasForeignKey("ModifiedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Modifier")
+                    b.Navigation("Auditorium");
+
+                    b.Navigation("Modifier");
+                });
+
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.AuditoriumRequest", b =>
+                {
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Reviewer")
                         .WithMany()
-                        .HasForeignKey("ModifiedBy");
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "User")
+                    b.Navigation("Reviewer");
+                });
+
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.Booking", b =>
+                {
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Approver")
+                        .WithMany()
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.Auditorium", "Auditorium")
+                        .WithMany()
+                        .HasForeignKey("AuditoriumId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Creator")
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Modifier")
+                        .WithMany()
+                        .HasForeignKey("ModifiedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Approver");
@@ -258,13 +459,13 @@ namespace SCG.AuditoriumBooking.api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SCG.AuditoriumBooking.UI.src.Models.User", b =>
+            modelBuilder.Entity("SCG.AuditoriumBooking.api.Domain.Entities.User", b =>
                 {
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Creator")
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Creator")
                         .WithMany()
                         .HasForeignKey("CreatedBy");
 
-                    b.HasOne("SCG.AuditoriumBooking.UI.src.Models.User", "Modifier")
+                    b.HasOne("SCG.AuditoriumBooking.api.Domain.Entities.User", "Modifier")
                         .WithMany()
                         .HasForeignKey("ModifiedBy");
 

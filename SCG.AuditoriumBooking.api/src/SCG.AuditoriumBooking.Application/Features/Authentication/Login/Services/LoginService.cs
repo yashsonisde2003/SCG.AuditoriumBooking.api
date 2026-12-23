@@ -1,7 +1,8 @@
 ﻿using SCG.AuditoriumBooking.api.Application.Abstractions.Persistence;
 using SCG.AuditoriumBooking.api.Application.Abstractions.Security;
+using SCG.AuditoriumBooking.Application.Features.Authentication.Login.DTOs;
 
-namespace SCG.AuditoriumBooking.api.Application.Features.Authentication;
+namespace SCG.AuditoriumBooking.Application.Features.Authentication.Login.Services;
 
 public sealed class LoginService
 {

@@ -40,7 +40,7 @@ namespace SCG.AuditoriumBooking.api.Domain.Entities
 
         [Required]
         [StringLength(50)]
-        public string Status { get; set; } = string.Empty;
+        public string Status { get; set; } = "Pending";
 
         [Required]
         [Column(TypeName = "datetime2(0)")]

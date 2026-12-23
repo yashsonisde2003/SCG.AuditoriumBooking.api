@@ -1,4 +1,4 @@
-﻿namespace SCG.AuditoriumBooking.api.Application.Features.Authentication
+﻿namespace SCG.AuditoriumBooking.Application.Features.Authentication.Login.DTOs
 {
     public class LoginResponse
     {

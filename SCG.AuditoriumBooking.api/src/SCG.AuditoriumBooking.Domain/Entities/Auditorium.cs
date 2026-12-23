@@ -13,6 +13,18 @@ namespace SCG.AuditoriumBooking.api.Domain.Entities
         [Required]
         public bool IsActive { get; set; }
 
+        [StringLength(500)]
+        public string? ImagePath1 { get; set; }
+
+        [StringLength(500)]
+        public string? ImagePath2 { get; set; }
+
+        [Required]
+        public int AdminId { get; set; }
+
+        [ForeignKey(nameof(AdminId))]
+        public virtual User Admin { get; set; } = null!;
+
         [Required]
         [StringLength(150)]
         public string Name { get; set; } = string.Empty;
